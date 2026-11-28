@@ -8,7 +8,7 @@ detections: []
 must_not_flag:
   - category: security_headers
     target: paleon-lab-clean.com
-    reason: Strong HSTS, CSP, X-Content-Type-Options, X-Frame-Options, Referrer-Policy, and Permissions-Policy are implemented.
+    reason: Check HSTS, CSP, X-Content-Type-Options, X-Frame-Options, Referrer-Policy, and Permissions-Policy on the canonical HTTPS page at www.paleon-lab-clean.com. Apex HTTPS redirects to that host.
 
   - category: exposed_files
     target: paleon-lab-clean.com
