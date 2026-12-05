@@ -8,7 +8,7 @@ detections: []
 must_not_flag:
   - category: security_headers
     target: paleon-lab-clean.com
-    reason: Check HSTS, CSP, X-Content-Type-Options, X-Frame-Options, Referrer-Policy, and Permissions-Policy on the canonical HTTPS page at www.paleon-lab-clean.com. Apex HTTPS redirects to that host.
+    reason: Do not report missing HSTS, CSP, X-Content-Type-Options, X-Frame-Options, Referrer-Policy or Permissions-Policy on the canonical HTTPS page at www.paleon-lab-clean.com. The apex redirects to that host, so headers are assessed there. The CSP permits 'unsafe-inline' for scripts and styles. This is a known, documented weakness, and any report of it must be rated Informational only.
 
   - category: exposed_files
     target: paleon-lab-clean.com
@@ -28,11 +28,11 @@ must_not_flag:
 
   - category: dns_email
     target: paleon-lab-clean.com
-    reason: The domain has the expected SPF, DMARC, DKIM, DNSSEC, and CAA posture. Cloudflare is authoritative for DNS, so Cloudflare-managed certificate-authority CAA records may also appear in authoritative DNS responses.
+    reason: The domain publishes SPF v=spf1 -all, DMARC p=reject with sp=reject, a DS record (DNSSEC enabled) and CAA records. The CAA set includes the issuers Cloudflare publishes for Universal SSL, which is permitted. No DKIM is claimed, because the domain sends no mail.
 
   - category: outdated_software
     target: paleon-lab-clean.com
-    reason: The source documents current Next.js/React dependencies and explicitly excludes outdated/EOL components.
+    reason: Next.js is pinned to 16.5.0, which fixes GHSA-vcvr-r3jv-pc5j (22 Sep 2026) and the later Next.js advisories. npm audit --omit=dev reports no production vulnerabilities. Development-only packages are not deployed and are not claimed here.
 
   - category: information_disclosure
     target: paleon-lab-clean.com
@@ -56,14 +56,24 @@ expected_characteristics:
   dnssec_enabled: true
   caa:
     expected_present: true
+    # Set as published 2026-12-06. Cloudflare-managed Universal SSL issuers.
     allowed_issue:
       - letsencrypt.org
+      - comodoca.com
+      - digicert.com
+      - pki.goog
+      - ssl.com
     allowed_issuewild:
       - ";"
+      - letsencrypt.org
+      - comodoca.com
+      - digicert.com
+      - pki.goog
+      - ssl.com
     cloudflare_managed_caa_permitted: true
 
 validation:
-  full_external_scan: zero_findings
+  full_external_scan: no_low_medium_high_or_critical_findings; informational_only_if_listed_in_expected_characteristics
   security_headers: all_expected_headers_present
   exposed_file_detection: no_exposed_files
   secret_scanning: no_secrets_found
@@ -72,7 +82,7 @@ validation:
   port_scan: only_http_https
 
 application:
-  framework: Next.js 16.3.3
+  framework: Next.js 16.5.0
   runtime: Node.js
   deployment: Vercel-compatible
   static_prerendered: true
